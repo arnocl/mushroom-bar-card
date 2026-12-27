@@ -23,6 +23,7 @@ Mushroom Bar Card turns that styling into a standalone card. It gives the same l
 - Mushroom-style layout: icon, name, value and bar in a single row (one grid row in sections views)
 - Severity colours applied to icon **and** bar, with thresholds in any order (works for "low is bad" too, such as fuel or battery levels)
 - Optional target zone on the bar
+- Value in front of the bar, or in the upper right corner with a full-width bar
 - Optional badge on the icon, driven by any entity or attribute (e.g. charging / discharging)
 - Greyed-out `N/A` state for unavailable or unknown entities
 - Tap, hold and double-tap actions
@@ -72,6 +73,7 @@ severity:
 | `decimals` | number | – | Fixed number of decimals |
 | `color` | string | `blue` | Colour used when no `severity` is set |
 | `severity` | list | – | Thresholds; see below |
+| `value_position` | string | `inline` | `inline` puts the value in front of the bar, `top` puts it in the upper right corner; see [Value position](#value-position) |
 | `icon_background` | boolean | `false` | Tinted circle behind the icon |
 | `badge` | object | – | Small badge on the icon; see [Badge](#badge) |
 | `height` | number | `8` | Bar height in pixels |
@@ -91,6 +93,18 @@ severity:
   - { from: 0, color: red }
   - { from: 10, color: orange }
   - { from: 20, color: green }
+```
+
+### Value position
+
+By default the value sits in front of the bar, so the bar gets shorter as the value gets longer. With `value_position: top` the value moves to the upper right corner and the bar takes the full width. Bars in a column then line up and are easier to compare. The card height stays the same.
+
+```yaml
+type: custom:mushroom-bar-card
+entity: sensor.disk_use_percent
+name: Disk use
+unit: "%"
+value_position: top
 ```
 
 ### Badge
