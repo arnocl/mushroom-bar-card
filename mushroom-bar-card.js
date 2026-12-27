@@ -14,6 +14,7 @@
  * unit: " d"                  # optional (default: entity unit)
  * decimals: 0                 # optional
  * color: blue                 # colour without severity (default: blue)
+ * value_position: inline      # "inline" (before the bar) or "top" (upper right, full-width bar)
  * icon_background: false      # tinted circle behind the icon
  * severity:                   # optional; "from" thresholds, any order
  *   - { from: 0,   color: green }
@@ -30,7 +31,7 @@
  * tap_action / hold_action / double_tap_action  (default tap: more-info)
  */
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 
 const NAMED = {
   green: "76,175,80",
@@ -80,6 +81,18 @@ class MushroomBarCard extends HTMLElement {
             { name: "color", selector: { text: {} } },
           ],
         },
+        {
+          name: "value_position",
+          selector: {
+            select: {
+              mode: "dropdown",
+              options: [
+                { value: "inline", label: "Before the bar" },
+                { value: "top", label: "Upper right (full-width bar)" },
+              ],
+            },
+          },
+        },
         { name: "icon_background", selector: { boolean: {} } },
         { name: "severity", selector: { object: {} } },
         { name: "badge", selector: { object: {} } },
@@ -89,7 +102,7 @@ class MushroomBarCard extends HTMLElement {
       computeLabel: (s) => ({
         entity: "Entity", name: "Name", icon: "Icon", min: "Minimum", max: "Maximum",
         target: "Target", unit: "Unit", decimals: "Decimals", color: "Colour (no severity)",
-        icon_background: "Icon background", severity: "Severity (list of from + color)",
+        value_position: "Value position", icon_background: "Icon background", severity: "Severity (list of from + color)",
         badge: "Badge (entity, icon, color, conditions)",
         tap_action: "Tap action", hold_action: "Hold action",
       }[s.name]),
@@ -107,6 +120,7 @@ class MushroomBarCard extends HTMLElement {
       min: 0,
       max: 100,
       color: "blue",
+      value_position: "inline",
       icon_background: false,
       tap_action: { action: "more-info" },
       ...config,
@@ -181,6 +195,15 @@ class MushroomBarCard extends HTMLElement {
         .fill, .target { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 8px; }
         .fill { background-color: var(--mbc-color); transition: width 0.6s ease; }
         .target { background-color: color-mix(in srgb, var(--mbc-color) 30%, transparent); display: none; }
+        /* value_position: top — value next to the name, bar over the full width */
+        .value-top .info {
+          display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 20px 16px;
+          column-gap: 8px; align-items: center;
+        }
+        .value-top .row { display: contents; }
+        .value-top .name { grid-area: 1 / 1; }
+        .value-top .value { grid-area: 1 / 2; }
+        .value-top .track { grid-area: 2 / 1 / auto / span 2; }
         .unavailable .fill { width: 0 !important; }
       </style>
       <ha-card>
@@ -264,6 +287,8 @@ class MushroomBarCard extends HTMLElement {
 
     el.card.style.setProperty("--mbc-height", `${Number(c.height) || 8}px`);
     el.card.style.setProperty("--mbc-icon-bg", c.icon_background ? "20%" : "0%");
+
+    el.card.classList.toggle("value-top", c.value_position === "top");
 
     if (!stateObj) {
       el.name.textContent = c.name || c.entity;
